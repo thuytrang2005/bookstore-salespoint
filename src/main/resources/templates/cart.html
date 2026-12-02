@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Giỏ hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <h1>Giỏ hàng</h1>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}">Lỗi</div>
+
+    <div th:if="${cart.empty}" class="card">
+        <p>Giỏ hàng của bạn đang trống.</p>
+        <div><a class="btn" th:href="@{/books}">Tiếp tục chọn sách</a></div>
+    </div>
+
+    <div th:unless="${cart.empty}">
+        <table>
+            <thead>
+            <tr>
+                <th>Tên sách</th>
+                <th>Số lượng</th>
+                <th>Thành tiền</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${cart}">
+                <td th:text="${item.productName}">Clean Code</td>
+                <td th:text="${item.quantity.amount}">1</td>
+                <td th:text="${#numbers.formatDecimal(item.price.number, 1, 'COMMA', 2, 'POINT')} + ' €'">14.99 €</td>
+                <td>
+                    <form th:action="@{/cart/remove}" method="post">
+                        <input type="hidden" name="id" th:value="${item.id}"/>
+                        <button type="submit" class="btn btn-danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="summary-box">
+            <div>
+                <div class="muted">Tổng tiền hàng:</div>
+                <div class="price" style="font-size:1.25rem;"
+                     th:text="${#numbers.formatDecimal(cart.price.number, 1, 'COMMA', 2, 'POINT')} + ' €'">14.99 €</div>
+            </div>
+
+            <div sec:authorize="isAuthenticated()">
+                <form th:action="@{/checkout}" method="post" style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                    <label style="font-size:0.92rem;">
+                        <input type="checkbox" name="expressDelivery" value="true"/>
+                        Giao hàng nhanh (+2.00 €)
+                    </label>
+                    <button type="submit" class="btn btn-success">Đặt hàng &amp; Thanh toán (Tiền mặt)</button>
+                </form>
+            </div>
+
+            <div sec:authorize="!isAuthenticated()">
+                <a class="btn" th:href="@{/login}">Đăng nhập để thanh toán</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

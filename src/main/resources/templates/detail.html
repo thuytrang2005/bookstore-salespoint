@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${book.name})}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <p><a th:href="@{/books}">&larr; Quay lại danh mục</a></p>
+
+    <div class="card" style="max-width:680px;">
+        <div>
+            <span class="badge" th:each="cat : ${book.categories}" th:text="${cat}">CNTT</span>
+            <h1 th:text="${book.name}">Tên sách</h1>
+            <p class="muted" th:text="'Tác giả: ' + ${book.author}">Tác giả</p>
+            <p class="muted" th:text="'Nhà xuất bản: ' + ${book.publisher} + ' | ISBN: ' + ${book.isbn}">NXB | ISBN</p>
+            <p th:text="${book.description}">Mô tả sách</p>
+            <div class="price" th:text="${#numbers.formatDecimal(book.price.number, 1, 'COMMA', 2, 'POINT')} + ' €'">14.99 €</div>
+            <p><strong>Tồn kho hiện tại:</strong> <span th:text="${stock.amount}">10</span> quyển</p>
+        </div>
+
+        <form th:if="${stock.positive}" th:action="@{/cart}" method="post" style="display:flex; gap:0.75rem; align-items:center; margin-top:0.75rem;">
+            <input type="hidden" name="book" th:value="${book.id}"/>
+            <label for="number">Số lượng:</label>
+            <input id="number" type="number" name="number" value="1" min="1" th:max="${stock.amount}" style="width:85px;"/>
+            <button type="submit" class="btn">Thêm vào giỏ hàng</button>
+        </form>
+        <div th:unless="${stock.positive}" class="alert alert-error">Sản phẩm hiện đang hết hàng.</div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Danh mục sách')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <h1>Danh mục sách</h1>
+
+    <div class="toolbar">
+        <div class="filter-pills">
+            <a th:href="@{/books}" th:classappend="${selectedCategory == ''} ? 'active' : ''">Tất cả</a>
+            <a th:each="cat : ${categories}"
+               th:href="@{/books(category=${cat})}"
+               th:text="${cat}"
+               th:classappend="${selectedCategory == cat} ? 'active' : ''">Thể loại</a>
+        </div>
+
+        <form class="search-form" th:action="@{/books}" method="get">
+            <input type="text" name="q" th:value="${q}" placeholder="Tìm theo tên sách hoặc tác giả..."/>
+            <button type="submit" class="btn">Tìm kiếm</button>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(books)}" class="alert">Không tìm thấy cuốn sách nào phù hợp.</div>
+
+    <div class="grid">
+        <div class="card" th:each="book : ${books}">
+            <div>
+                <span class="badge" th:each="cat : ${book.categories}" th:text="${cat}">CNTT</span>
+                <h3 style="margin:0.25rem 0;" th:text="${book.name}">Tên sách</h3>
+                <div class="muted" th:text="'Tác giả: ' + ${book.author}">Tác giả</div>
+                <div class="muted" th:text="'NXB: ' + ${book.publisher}">NXB</div>
+            </div>
+            <div>
+                <div class="price" th:text="${#numbers.formatDecimal(book.price.number, 1, 'COMMA', 2, 'POINT')} + ' €'">14.99 €</div>
+                <div style="display:flex; gap:0.5rem;">
+                    <a class="btn btn-secondary" th:href="@{/book/{id}(id=${book.id})}">Chi tiết</a>
+                    <form th:action="@{/cart}" method="post">
+                        <input type="hidden" name="book" th:value="${book.id}"/>
+                        <input type="hidden" name="number" value="1"/>
+                        <button type="submit" class="btn">+ Giỏ hàng</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

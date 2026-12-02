@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đơn hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<main class="container">
+    <h1 th:text="${isBoss} ? 'Quản lý đơn hàng & Doanh thu' : 'Lịch sử đơn hàng'">Đơn hàng</h1>
+
+    <div th:if="${message}" class="alert alert-success" th:text="${message}">Thành công</div>
+
+    <div th:if="${isBoss}" class="summary-box" style="margin-bottom:1.5rem;">
+        <div>
+            <div class="muted">Tổng doanh thu ghi nhận bởi SalesPoint Accountancy:</div>
+            <div class="price" style="font-size:1.35rem;"
+                 th:text="${#numbers.formatDecimal(totalRevenue.number, 1, 'COMMA', 2, 'POINT')} + ' €'">0.00 €</div>
+        </div>
+        <div class="muted">Tự động hạch toán qua <code>OrderEvents.OrderPaid</code></div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Ngày tạo</th>
+            <th>Chi tiết sách</th>
+            <th>Phụ phí</th>
+            <th>Trạng thái</th>
+            <th>Tổng tiền</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="${#temporals.format(order.dateCreated, 'dd/MM/yyyy HH:mm')}">28/11/2026</td>
+            <td>
+                <div th:each="line : ${order.orderLines}"
+                     th:text="${line.productName} + ' x ' + ${line.quantity.amount}">Book x 1</div>
+            </td>
+            <td>
+                <div th:each="charge : ${order.chargeLines}"
+                     th:text="${charge.description} + ' (' + ${#numbers.formatDecimal(charge.price.number, 1, 'COMMA', 2, 'POINT')} + ' €)'">Phí</div>
+                <span th:if="${#lists.isEmpty(order.chargeLines)}" class="muted">-</span>
+            </td>
+            <td><span class="badge" th:text="${order.orderStatus}">COMPLETED</span></td>
+            <td class="price" th:text="${#numbers.formatDecimal(order.total.number, 1, 'COMMA', 2, 'POINT')} + ' €'">14.99 €</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(orders)}">
+            <td colspan="5" class="muted">Chưa có đơn hàng nào.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${isBoss}">
+        <h2>Sổ kế toán (Accountancy Entries)</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Thời gian</th>
+                <th>Diễn giải</th>
+                <th>Số tiền</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${entries}">
+                <td th:text="${entry.date.isPresent() ? #temporals.format(entry.date.get(), 'dd/MM/yyyy HH:mm') : '-'}">28/11/2026</td>
+                <td th:text="${entry.description}">Thanh toán đơn hàng</td>
+                <td class="price" th:text="${#numbers.formatDecimal(entry.value.number, 1, 'COMMA', 2, 'POINT')} + ' €'">14.99 €</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

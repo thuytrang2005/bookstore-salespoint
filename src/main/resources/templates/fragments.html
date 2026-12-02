@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' - BookStore MVP'">BookStore MVP</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav class="navbar" th:fragment="navbar">
+    <div>
+        <a class="brand" th:href="@{/}">BookStore MVP</a>
+        <a th:href="@{/books}">Danh mục sách</a>
+        <a th:href="@{/cart}">Giỏ hàng</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/orders}">Đơn hàng</a>
+        <a sec:authorize="hasRole('BOSS')" th:href="@{/stock}">Quản lý kho</a>
+    </div>
+    <div class="nav-right">
+        <span sec:authorize="isAuthenticated()" class="muted" style="color:#cbd5e1;">
+            Xin chào, <strong sec:authentication="name" style="color:#fff;">user</strong>
+        </span>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-secondary">Đăng xuất</button>
+        </form>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Đăng nhập</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="btn">Đăng ký</a>
+    </div>
+</nav>
+</body>
+</html>
